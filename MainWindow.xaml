@@ -142,6 +142,8 @@
                         
                         <!-- Group 1: Setup & Status -->
                         <TextBlock Text="📁 ตั้งค่าและตรวจสอบ" Style="{StaticResource CategoryHeaderStyle}" Margin="0,0,0,8"/>
+                        <Button Content="🆕 สร้างโปรเจกต์ใหม่ (New)" Style="{StaticResource ModernButtonStyle}" Click="BtnNewProject_Click"
+                                ToolTip="ล้างข้อมูลทั้งหมดเพื่อเริ่มโปรเจกต์ใหม่ในที่ใหม่"/>
                         <Button Content="🔍 ตรวจสอบสถานะ (Status)" Style="{StaticResource ActionButtonStyle}" Click="BtnCheck_Click"
                                 ToolTip="ดูว่ามีไฟล์ไหนเปลี่ยนแปลงบ้างและอยู่กิ่งไหน"/>
                         <Button Content="🚀 เริ่มต้นใช้งาน Git (Init)" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click"

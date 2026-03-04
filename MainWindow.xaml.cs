@@ -77,6 +77,23 @@ public partial class MainWindow : Window
     private void BtnMinimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void BtnNewProject_Click(object sender, RoutedEventArgs e)
+    {
+        var result = MessageBox.Show(
+            "คุณต้องการล้างข้อมูลเพื่อเริ่มโปรเจกต์ใหม่ใช่หรือไม่?",
+            "ยืนยันการเริ่มใหม่",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            TxtRepoPath.Clear();
+            TxtRemoteUrl.Clear();
+            TxtLog.Clear();
+            Log("เตรียมพร้อมสำหรับโปรเจกต์ใหม่แล้ว กรุณาเลือกโฟลเดอร์ปลายทาง");
+        }
+    }
+
     private async void BtnBrowse_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFolderDialog();
@@ -97,10 +114,30 @@ public partial class MainWindow : Window
 
     private async void BtnInit_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(TxtRepoPath.Text)) return;
+        if (string.IsNullOrWhiteSpace(TxtRepoPath.Text))
+        {
+            Log("กรุณาเลือกโฟลเดอร์สำหรับโปรเจกต์ก่อน");
+            return;
+        }
+
+        if (!Directory.Exists(TxtRepoPath.Text))
+        {
+            var createDir = MessageBox.Show(
+                $"ไม่พบโฟลเดอร์ {TxtRepoPath.Text}\n\nคุณต้องการสร้างโฟลเดอร์นี้ใหม่เลยใช่หรือไม่?",
+                "สร้างโฟลเดอร์ใหม่",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (createDir == MessageBoxResult.Yes)
+            {
+                Directory.CreateDirectory(TxtRepoPath.Text);
+                Log($"สร้างโฟลเดอร์: {TxtRepoPath.Text} สำเร็จ");
+            }
+            else return;
+        }
 
         var result = MessageBox.Show(
-            "คุณกำลังจะสร้างระบบ Git (Initialize) ในโฟลเดอร์นี้\n\nการดำเนินการนี้จะเริ่มติดตามความเปลี่ยนแปลงของไฟล์ในโฟลเดอร์นี้ ต้องการดำเนินการต่อหรือไม่?",
+            "คุณกำลังจะสร้างระบบ Git (Initialize) ในโฟลเดอร์นี้\n\nต้องการดำเนินการต่อหรือไม่?",
             "ยืนยันการเริ่มใช้งาน Git",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -123,20 +160,41 @@ public partial class MainWindow : Window
         if (!ValidateRepo()) return;
 
         var result = MessageBox.Show(
-            $"คุณกำลังจะส่งข้อมูล (Push) ขึ้นไปยัง Server\n\nข้อความการบันทึก: \"{TxtCommitMessage.Text}\"\n\nการดำเนินการนี้จะรวมไฟล์ที่แก้ไขทั้งหมดและส่งขึ้นไปยังที่อยู่ที่ระบุ ยืนยันข้อมูลหรือไม่?",
+            $"คุณกำลังจะส่งข้อมูล (Push) ขึ้นไปยัง Server\n\nข้อความการบันทึก: \"{TxtCommitMessage.Text}\"\n\nยืนยันข้อมูลหรือไม่?",
             "ยืนยันการส่งข้อมูล",
             MessageBoxButton.YesNo,
             MessageBoxImage.Information);
 
         if (result == MessageBoxResult.Yes)
         {
+            // 1. Check if remote origin exists
+            string remotes = await GetOutput("git remote");
+            if (!remotes.Contains("origin"))
+            {
+                if (!string.IsNullOrWhiteSpace(TxtRemoteUrl.Text))
+                {
+                    Log("กำลังตั้งค่า Remote Origin...");
+                    await RunGitAsync($"git remote add origin {TxtRemoteUrl.Text}");
+                }
+                else
+                {
+                    Log("ข้อผิดพลาด: ยังไม่ได้ระบุที่อยู่ GitHub (Remote URL)");
+                    return;
+                }
+            }
+
+            // 2. Add and Commit
             await RunGitAsync("git add .");
             await RunGitAsync($"git commit -m \"{TxtCommitMessage.Text}\"");
 
+            // 3. Push with -u for first time tracking
             string branch = await GetOutput("git branch --show-current");
             branch = branch.Trim();
+            if (string.IsNullOrEmpty(branch)) branch = "master";
 
-            await RunGitAsync($"git push origin {branch}");
+            Log($"กำลังส่งข้อมูลไปยังกิ่ง {branch}...");
+            await RunGitAsync($"git push -u origin {branch}");
+
             Log("ส่งข้อมูลขึ้น Server เรียบร้อยแล้ว");
             SaveSettings();
         }

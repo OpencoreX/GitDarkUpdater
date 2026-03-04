@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="GitDarkUpdater" Height="600" Width="900"
+        Title="GitDarkUpdater" Height="750" Width="1000"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" MouseDown="Window_MouseDown">
 
@@ -17,14 +17,16 @@
         <SolidColorBrush x:Key="TextBrush" Color="#E2E8F0"/>
         <SolidColorBrush x:Key="SubtleBrush" Color="#A0AEC0"/>
 
-        <!-- Custom Button Style -->
+        <!-- Custom Button Style - LARGER -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#322659"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Padding" Value="15,8"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -56,13 +58,22 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Category Header Style -->
+        <Style x:Key="CategoryHeaderStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="Margin" Value="0,15,0,8"/>
+            <Setter Property="Opacity" Value="0.8"/>
+        </Style>
+
         <!-- Custom TextBox Style -->
         <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
             <Setter Property="Background" Value="#2D2152"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderBrush" Value="#44337A"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Padding" Value="8,8"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -87,79 +98,100 @@
     <Border CornerRadius="12" Background="{StaticResource BackgroundBrush}" BorderBrush="#322659" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="40"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="Auto"/> <!-- Repository Path bar -->
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
             <!-- Custom Title Bar -->
             <Grid Grid.Row="0" Background="#2D2152">
-                <TextBlock Text="GitDarkUpdater - เครื่องมือจัดการ Git" VerticalAlignment="Center" Margin="15,0,0,0" 
+                <TextBlock Text="GitDarkUpdater - เครื่องมือจัดการ Git อัจฉริยะ" VerticalAlignment="Center" Margin="15,0,0,0" 
                            Foreground="{StaticResource TextBrush}" FontWeight="Bold" FontSize="14"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <Button Content="−" Width="30" Height="25" Style="{StaticResource ModernButtonStyle}" 
-                            Click="BtnMinimize_Click" Background="Transparent" FontSize="16"/>
-                    <Button Content="×" Width="30" Height="25" Style="{StaticResource ModernButtonStyle}" 
-                            Click="BtnClose_Click" Background="Transparent" FontSize="16"/>
+                    <Button Content="−" Width="35" Height="30" Style="{StaticResource ModernButtonStyle}" 
+                            Click="BtnMinimize_Click" Background="Transparent" FontSize="18" Margin="0"/>
+                    <Button Content="×" Width="35" Height="30" Style="{StaticResource ModernButtonStyle}" 
+                            Click="BtnClose_Click" Background="Transparent" FontSize="18" Margin="0"/>
                 </StackPanel>
             </Grid>
 
-            <!-- Main Content -->
-            <Grid Grid.Row="1" Margin="20">
+            <!-- Path Selector Bar -->
+            <Grid Grid.Row="1" Background="#23193D" Padding="20,10">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="ตำแหน่ง Repository:" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="0,0,15,0" FontWeight="Bold"/>
+                <TextBox x:Name="TxtRepoPath" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" ToolTip="เส้นทางโฟลเดอร์ของโปรเจกต์"/>
+                <Button Content="เลือกโฟลเดอร์..." Grid.Column="2" Style="{StaticResource ModernButtonStyle}" Height="35" Margin="10,0,0,0" Padding="15,0" Click="BtnBrowse_Click"/>
+            </Grid>
+
+            <!-- Main Content Area -->
+            <Grid Grid.Row="2" Margin="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Sidebar Controls -->
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="ตำแหน่ง Repository" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"
-                               ToolTip="เลือกโฟลเดอร์ของโปรเจกต์ที่คุณต้องการจัดการ"/>
-                    <Grid Margin="0,0,0,15">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtRepoPath" Style="{StaticResource ModernTextBoxStyle}" Grid.Column="0" Margin="0,0,5,0"
-                                 ToolTip="เส้นทางโฟลเดอร์ปัจจุบัน"/>
-                        <Button Content="..." Width="30" Style="{StaticResource ModernButtonStyle}" Grid.Column="1" Click="BtnBrowse_Click"
-                                ToolTip="เลือกโฟลเดอร์"/>
-                    </Grid>
+                <!-- Sidebar Controls - Categorized -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,10,0">
+                        
+                        <!-- Group 1: Setup & Status -->
+                        <TextBlock Text="📁 ตั้งค่าและตรวจสอบ" Style="{StaticResource CategoryHeaderStyle}" Margin="0,0,0,8"/>
+                        <Button Content="🔍 ตรวจสอบสถานะ (Status)" Style="{StaticResource ActionButtonStyle}" Click="BtnCheck_Click"
+                                ToolTip="ดูว่ามีไฟล์ไหนเปลี่ยนแปลงบ้างและอยู่กิ่งไหน"/>
+                        <Button Content="🚀 เริ่มต้นใช้งาน Git (Init)" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click"
+                                ToolTip="สร้างระบบ Git ในโฟลเดอร์นี้"/>
+                        
+                        <!-- Group 2: Daily Workflow -->
+                        <TextBlock Text="📝 การทำงานรายวัน" Style="{StaticResource CategoryHeaderStyle}"/>
+                        <TextBlock Text="ข้อความบันทึกงาน (Commit Message):" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
+                        <TextBox x:Name="TxtCommitMessage" Style="{StaticResource ModernTextBoxStyle}" Text="update" Margin="0,0,0,10"/>
+                        
+                        <Button Content="📂 บันทึกการเปลี่ยนแปลง (Add &amp; Commit)" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click"
+                                ToolTip="บันทึกไฟล์ทั้งหมดและเตรียมส่งขึ้น Server"/>
+                        <Button Content="📜 ประวัติย้อนหลัง (Log)" Style="{StaticResource ModernButtonStyle}" Click="BtnLog_Click"
+                                ToolTip="ดูประวัติการบันทึกงานล่าสุด 10 รายการ"/>
+                        <Button Content="🔄 ยกเลิกการบันทึก (Undo)" Style="{StaticResource ModernButtonStyle}" Click="BtnUndo_Click" Foreground="#FEB2B2"
+                                ToolTip="ยกเลิกการบันทึกครั้งล่าสุด (ไฟล์ยังอยู่ครบ)"/>
 
-                    <TextBlock Text="ที่อยู่ Remote (URL)" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"
-                               ToolTip="ที่อยู่ของ Git Server (เช่น GitHub/GitLab)"/>
-                    <TextBox x:Name="TxtRemoteUrl" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,15"
-                             ToolTip="ตัวอย่าง: https://github.com/user/repo.git"/>
+                        <!-- Group 3: Branches & Stash -->
+                        <TextBlock Text="🌿 จัดการกิ่งและไฟล์" Style="{StaticResource CategoryHeaderStyle}"/>
+                        <Button Content="🌱 รายชื่อกิ่ง (Branches)" Style="{StaticResource ModernButtonStyle}" Click="BtnBranch_Click"
+                                ToolTip="ดูรายชื่อกิ่งสำรองทั้งหมด"/>
+                        <Button Content="📦 พักงานชั่วคราว (Stash)" Style="{StaticResource ModernButtonStyle}" Click="BtnStash_Click"
+                                ToolTip="เก็บงานที่ยังแก้ไขไม่เสร็จไว้ชั่วคราว"/>
+                        <Button Content="📥 เอาที่พักไว้ออก (Stash Pop)" Style="{StaticResource ModernButtonStyle}" Click="BtnStashPop_Click"
+                                ToolTip="ดึงงานที่พักไว้ออกมาทำต่อ"/>
 
-                    <TextBlock Text="ข้อความกำกับการบันทึก (Commit)" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"
-                               ToolTip="ระบุว่าคุณแก้ไขอะไรไปในครั้งนี้"/>
-                    <TextBox x:Name="TxtCommitMessage" Style="{StaticResource ModernTextBoxStyle}" Text="update" Margin="0,0,0,15"/>
-
-                    <Separator Background="#322659" Margin="0,10,0,20"/>
-
-                    <Button Content="ตรวจสอบสถานะ" Style="{StaticResource ActionButtonStyle}" Click="BtnCheck_Click" Margin="0,0,0,10"
-                            ToolTip="ดูว่ามีไฟล์ไหนเปลี่ยนแปลงบ้างและอยู่กิ่ง (Branch) ไหน"/>
-                    <Button Content="เริ่มใช้งาน Git (Init)" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click" Margin="0,0,0,10"
-                            ToolTip="สร้างระบบ Git ในโฟลเดอร์นี้ (ใช้กรณีเริ่มโปรเจกต์ใหม่)"/>
-                    <Button Content="ดึงข้อมูลล่าสุด (Pull)" Style="{StaticResource ModernButtonStyle}" Click="BtnPull_Click" Margin="0,0,0,10"
-                            ToolTip="ดึงความเปลี่ยนแปลงล่าสุดจาก Server มาลงที่เครื่องเรา"/>
-                    <Button Content="ส่งข้อมูลขึ้น Server (Push)" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click" Margin="0,0,0,10"
-                            ToolTip="บันทึกและส่งไฟล์ที่แก้ไขทั้งหมดขึ้นไปยัง Server"/>
-                    <Button Content="ยกเลิกการบันทึกล่าสุด (Undo)" Style="{StaticResource ModernButtonStyle}" Click="BtnUndo_Click" Foreground="#FEB2B2"
-                            ToolTip="ยกเลิกการ Commit ล่าสุด โดยที่ไฟล์ที่แก้ไขยังอยู่เหมือนเดิม"/>
-                </StackPanel>
+                        <!-- Group 4: Server Sync -->
+                        <TextBlock Text="🌐 เชื่อมต่อ SERVER" Style="{StaticResource CategoryHeaderStyle}"/>
+                        <TextBlock Text="ที่อยู่ Remote (URL):" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
+                        <TextBox x:Name="TxtRemoteUrl" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10" ToolTip="ที่อยู่ของ Server (GitHub/GitLab)"/>
+                        
+                        <Button Content="📡 ดึงข้อมูลโครงสร้าง (Fetch)" Style="{StaticResource ModernButtonStyle}" Click="BtnFetch_Click"
+                                ToolTip="อัปเดตข้อมูลโครงสร้างจาก Server (ยังไม่โหลดไฟล์)"/>
+                        <Button Content="📥 ดึงไฟล์ล่าสุด (Pull)" Style="{StaticResource ModernButtonStyle}" Click="BtnPull_Click"
+                                ToolTip="โหลดไฟล์ที่เปลี่ยนแปลงจาก Server มาอัปเดตเครื่องเรา"/>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- Terminal / Log View -->
-                <Grid Grid.Column="1" Margin="20,0,0,0">
+                <Grid Grid.Column="1" Margin="10,0,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="ประวัติการทำงานและข้อความตอบกลับ" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
-                    <Border Grid.Row="1" Background="#0F081A" CornerRadius="8" Padding="10">
+                    <TextBlock Text="💻 ประวัติการทำงานและข้อความตอบกลับ" Foreground="{StaticResource SubtleBrush}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <Border Grid.Row="1" Background="#0F081A" CornerRadius="8" Padding="15">
                         <TextBox x:Name="TxtLog" IsReadOnly="True" Background="Transparent" BorderThickness="0" 
-                                 Foreground="#A0AEC0" FontFamily="Consolas" FontSize="12" 
+                                 Foreground="#50E3C2" FontFamily="Consolas" FontSize="13" 
                                  AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
                     </Border>
+                    <Button Grid.Row="2" Content="ล้างประวัติ (Clear Log)" HorizontalAlignment="Right" Margin="0,10,0,0" Padding="15,5" Height="30" FontSize="11" Style="{StaticResource ModernButtonStyle}" Click="BtnClearLog_Click"/>
                 </Grid>
             </Grid>
         </Grid>

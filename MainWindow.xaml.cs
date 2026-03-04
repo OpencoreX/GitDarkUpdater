@@ -26,12 +26,56 @@ public partial class MainWindow : Window
             DragMove();
     }
 
-    private void BtnMinimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-    private void BtnClose_Click(object sender, RoutedEventArgs e)
+    private async void BtnLog_Click(object sender, RoutedEventArgs e)
     {
-        SaveSettings();
-        Close();
+        if (!ValidateRepo()) return;
+        await RunGitAsync("git log --oneline -n 10");
     }
+
+    private async void BtnBranch_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateRepo()) return;
+        await RunGitAsync("git branch -a");
+    }
+
+    private async void BtnStash_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateRepo()) return;
+        await RunGitAsync("git stash save \"Auto-stash from GitDarkUpdater\"");
+        Log("พักงานปัจจุบันไว้ใน Stash เรียบร้อยแล้ว");
+    }
+
+    private async void BtnStashPop_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateRepo()) return;
+
+        var result = MessageBox.Show(
+            "คุณต้องการนำงานที่พักไว้ (Stash) ออกมาทำต่อใช่หรือไม่?",
+            "ยืนยันการดึงงานจาก Stash",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            await RunGitAsync("git stash pop");
+        }
+    }
+
+    private async void BtnFetch_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateRepo()) return;
+        await RunGitAsync("git fetch --all --prune");
+        Log("ดึงข้อมูลโครงสร้างล่าสุดจาก Server เรียบร้อยแล้ว (Fetch)");
+    }
+
+    private void BtnClearLog_Click(object sender, RoutedEventArgs e)
+    {
+        TxtLog.Clear();
+        Log("ล้างหน้าจอประวัติเรียบร้อย");
+    }
+
+    private void BtnMinimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
 
     private async void BtnBrowse_Click(object sender, RoutedEventArgs e)
     {

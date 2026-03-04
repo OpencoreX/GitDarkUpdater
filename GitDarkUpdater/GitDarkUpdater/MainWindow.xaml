@@ -1,0 +1,156 @@
+<Window x:Class="GitDarkUpdater.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="GitDarkUpdater" Height="600" Width="900"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" MouseDown="Window_MouseDown">
+
+    <Window.Resources>
+        <!-- Modern Colors -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#6B46C1"/>
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#44337A"/>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#1A112E"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#9F7AEA"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#E2E8F0"/>
+        <SolidColorBrush x:Key="SubtleBrush" Color="#A0AEC0"/>
+
+        <!-- Custom Button Style -->
+        <Style x:Key="ModernButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#322659"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#4C3A8E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#2D2152"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#6B46C1"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#805AD5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Custom TextBox Style -->
+        <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2152"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#44337A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="false" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#9F7AEA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border CornerRadius="12" Background="{StaticResource BackgroundBrush}" BorderBrush="#322659" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Custom Title Bar -->
+            <Grid Grid.Row="0" Background="#2D2152">
+                <TextBlock Text="GitDarkUpdater" VerticalAlignment="Center" Margin="15,0,0,0" 
+                           Foreground="{StaticResource TextBrush}" FontWeight="Bold" FontSize="14"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Button Content="−" Width="30" Height="25" Style="{StaticResource ModernButtonStyle}" 
+                            Click="BtnMinimize_Click" Background="Transparent" FontSize="16"/>
+                    <Button Content="×" Width="30" Height="25" Style="{StaticResource ModernButtonStyle}" 
+                            Click="BtnClose_Click" Background="Transparent" FontSize="16"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Main Content -->
+            <Grid Grid.Row="1" Margin="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Sidebar Controls -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="REPOSITORY PATH" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <Grid Margin="0,0,0,15">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtRepoPath" Style="{StaticResource ModernTextBoxStyle}" Grid.Column="0" Margin="0,0,5,0"/>
+                        <Button Content="..." Width="30" Style="{StaticResource ModernButtonStyle}" Grid.Column="1" Click="BtnBrowse_Click"/>
+                    </Grid>
+
+                    <TextBlock Text="REMOTE URL" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox x:Name="TxtRemoteUrl" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="COMMIT MESSAGE" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox x:Name="TxtCommitMessage" Style="{StaticResource ModernTextBoxStyle}" Text="update" Margin="0,0,0,15"/>
+
+                    <Separator Background="#322659" Margin="0,10,0,20"/>
+
+                    <Button Content="CHECK STATUS" Style="{StaticResource ActionButtonStyle}" Click="BtnCheck_Click" Margin="0,0,0,10"/>
+                    <Button Content="INITIALIZE GIT" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click" Margin="0,0,0,10"/>
+                    <Button Content="PULL CHANGES" Style="{StaticResource ModernButtonStyle}" Click="BtnPull_Click" Margin="0,0,0,10"/>
+                    <Button Content="PUSH TO ORIGIN" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click" Margin="0,0,0,10"/>
+                    <Button Content="UNDO LAST COMMIT" Style="{StaticResource ModernButtonStyle}" Click="BtnUndo_Click" Foreground="#FEB2B2"/>
+                </StackPanel>
+
+                <!-- Terminal / Log View -->
+                <Grid Grid.Column="1" Margin="20,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="TERMINAL OUTPUT" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <Border Grid.Row="1" Background="#0F081A" CornerRadius="8" Padding="10">
+                        <TextBox x:Name="TxtLog" IsReadOnly="True" Background="Transparent" BorderThickness="0" 
+                                 Foreground="#A0AEC0" FontFamily="Consolas" FontSize="12" 
+                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

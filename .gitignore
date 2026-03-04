@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.doccache
+
+# VS Code
+.vscode/
+
+# Build logs
+*.log
+build_log.txt
+
+# Packages
+packages/
+*.nupkg
+
+# Operating System
+Thumbs.db
+Desktop.ini

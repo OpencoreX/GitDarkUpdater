@@ -54,7 +54,18 @@ public partial class MainWindow : Window
     private async void BtnInit_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(TxtRepoPath.Text)) return;
-        await RunGitAsync("git init");
+
+        var result = MessageBox.Show(
+            "คุณกำลังจะสร้างระบบ Git (Initialize) ในโฟลเดอร์นี้\n\nการดำเนินการนี้จะเริ่มติดตามความเปลี่ยนแปลงของไฟล์ในโฟลเดอร์นี้ ต้องการดำเนินการต่อหรือไม่?",
+            "ยืนยันการเริ่มใช้งาน Git",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            await RunGitAsync("git init");
+            Log("ระบบ Git ถูกสร้างเรียบร้อยแล้ว");
+        }
     }
 
     private async void BtnPull_Click(object sender, RoutedEventArgs e)
@@ -67,14 +78,24 @@ public partial class MainWindow : Window
     {
         if (!ValidateRepo()) return;
 
-        await RunGitAsync("git add .");
-        await RunGitAsync($"git commit -m \"{TxtCommitMessage.Text}\"");
+        var result = MessageBox.Show(
+            $"คุณกำลังจะส่งข้อมูล (Push) ขึ้นไปยัง Server\n\nข้อความการบันทึก: \"{TxtCommitMessage.Text}\"\n\nการดำเนินการนี้จะรวมไฟล์ที่แก้ไขทั้งหมดและส่งขึ้นไปยังที่อยู่ที่ระบุ ยืนยันข้อมูลหรือไม่?",
+            "ยืนยันการส่งข้อมูล",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Information);
 
-        string branch = await GetOutput("git branch --show-current");
-        branch = branch.Trim();
+        if (result == MessageBoxResult.Yes)
+        {
+            await RunGitAsync("git add .");
+            await RunGitAsync($"git commit -m \"{TxtCommitMessage.Text}\"");
 
-        await RunGitAsync($"git push origin {branch}");
-        SaveSettings();
+            string branch = await GetOutput("git branch --show-current");
+            branch = branch.Trim();
+
+            await RunGitAsync($"git push origin {branch}");
+            Log("ส่งข้อมูลขึ้น Server เรียบร้อยแล้ว");
+            SaveSettings();
+        }
     }
 
     private async void BtnUndo_Click(object sender, RoutedEventArgs e)
@@ -82,15 +103,15 @@ public partial class MainWindow : Window
         if (!ValidateRepo()) return;
 
         var result = MessageBox.Show(
-            "Are you sure you want to undo the last commit?\n\nThis will safely reset HEAD~1, keeping your file changes intact.",
-            "Confirm Undo",
+            "คุณแน่ใจหรือไม่ว่าต้องการยกเลิกการบันทึก (Commit) ล่าสุด?\n\nการดำเนินการนี้จะลบประวัติการบันทึกล่าสุดออก แต่ไฟล์ที่คุณแก้ไขไปแล้วจะยังคงอยู่เหมือนเดิม (Safe Reset)",
+            "ยืนยันการยกเลิกการบันทึก",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
 
         if (result == MessageBoxResult.Yes)
         {
             await RunGitAsync("git reset --soft HEAD~1");
-            Log("Undo Commit: The last commit was reversed safely.");
+            Log("ยกเลิกการบันทึกล่าสุดเรียบร้อยแล้ว (ไฟล์ที่แก้ไขยังอยู่ครบ)");
         }
     }
 
@@ -98,13 +119,13 @@ public partial class MainWindow : Window
     {
         if (!Directory.Exists(TxtRepoPath.Text))
         {
-            Log("Error: Path invalid");
+            Log("ข้อผิดพลาด: เส้นทางโฟลเดอร์ไม่ถูกต้อง");
             return false;
         }
 
         if (!Directory.Exists(Path.Combine(TxtRepoPath.Text, ".git")))
         {
-            Log("Error: Not a git repository");
+            Log("ข้อผิดพลาด: โฟลเดอร์นี้ยังไม่มีระบบ Git (กรุณากด 'เริ่มใช้งาน Git' ก่อน)");
             return false;
         }
 

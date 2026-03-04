@@ -93,7 +93,7 @@
 
             <!-- Custom Title Bar -->
             <Grid Grid.Row="0" Background="#2D2152">
-                <TextBlock Text="GitDarkUpdater" VerticalAlignment="Center" Margin="15,0,0,0" 
+                <TextBlock Text="GitDarkUpdater - เครื่องมือจัดการ Git" VerticalAlignment="Center" Margin="15,0,0,0" 
                            Foreground="{StaticResource TextBrush}" FontWeight="Bold" FontSize="14"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
                     <Button Content="−" Width="30" Height="25" Style="{StaticResource ModernButtonStyle}" 
@@ -112,29 +112,40 @@
 
                 <!-- Sidebar Controls -->
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="REPOSITORY PATH" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBlock Text="ตำแหน่ง Repository" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"
+                               ToolTip="เลือกโฟลเดอร์ของโปรเจกต์ที่คุณต้องการจัดการ"/>
                     <Grid Margin="0,0,0,15">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtRepoPath" Style="{StaticResource ModernTextBoxStyle}" Grid.Column="0" Margin="0,0,5,0"/>
-                        <Button Content="..." Width="30" Style="{StaticResource ModernButtonStyle}" Grid.Column="1" Click="BtnBrowse_Click"/>
+                        <TextBox x:Name="TxtRepoPath" Style="{StaticResource ModernTextBoxStyle}" Grid.Column="0" Margin="0,0,5,0"
+                                 ToolTip="เส้นทางโฟลเดอร์ปัจจุบัน"/>
+                        <Button Content="..." Width="30" Style="{StaticResource ModernButtonStyle}" Grid.Column="1" Click="BtnBrowse_Click"
+                                ToolTip="เลือกโฟลเดอร์"/>
                     </Grid>
 
-                    <TextBlock Text="REMOTE URL" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
-                    <TextBox x:Name="TxtRemoteUrl" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,15"/>
+                    <TextBlock Text="ที่อยู่ Remote (URL)" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"
+                               ToolTip="ที่อยู่ของ Git Server (เช่น GitHub/GitLab)"/>
+                    <TextBox x:Name="TxtRemoteUrl" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,15"
+                             ToolTip="ตัวอย่าง: https://github.com/user/repo.git"/>
 
-                    <TextBlock Text="COMMIT MESSAGE" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBlock Text="ข้อความกำกับการบันทึก (Commit)" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"
+                               ToolTip="ระบุว่าคุณแก้ไขอะไรไปในครั้งนี้"/>
                     <TextBox x:Name="TxtCommitMessage" Style="{StaticResource ModernTextBoxStyle}" Text="update" Margin="0,0,0,15"/>
 
                     <Separator Background="#322659" Margin="0,10,0,20"/>
 
-                    <Button Content="CHECK STATUS" Style="{StaticResource ActionButtonStyle}" Click="BtnCheck_Click" Margin="0,0,0,10"/>
-                    <Button Content="INITIALIZE GIT" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click" Margin="0,0,0,10"/>
-                    <Button Content="PULL CHANGES" Style="{StaticResource ModernButtonStyle}" Click="BtnPull_Click" Margin="0,0,0,10"/>
-                    <Button Content="PUSH TO ORIGIN" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click" Margin="0,0,0,10"/>
-                    <Button Content="UNDO LAST COMMIT" Style="{StaticResource ModernButtonStyle}" Click="BtnUndo_Click" Foreground="#FEB2B2"/>
+                    <Button Content="ตรวจสอบสถานะ" Style="{StaticResource ActionButtonStyle}" Click="BtnCheck_Click" Margin="0,0,0,10"
+                            ToolTip="ดูว่ามีไฟล์ไหนเปลี่ยนแปลงบ้างและอยู่กิ่ง (Branch) ไหน"/>
+                    <Button Content="เริ่มใช้งาน Git (Init)" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click" Margin="0,0,0,10"
+                            ToolTip="สร้างระบบ Git ในโฟลเดอร์นี้ (ใช้กรณีเริ่มโปรเจกต์ใหม่)"/>
+                    <Button Content="ดึงข้อมูลล่าสุด (Pull)" Style="{StaticResource ModernButtonStyle}" Click="BtnPull_Click" Margin="0,0,0,10"
+                            ToolTip="ดึงความเปลี่ยนแปลงล่าสุดจาก Server มาลงที่เครื่องเรา"/>
+                    <Button Content="ส่งข้อมูลขึ้น Server (Push)" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click" Margin="0,0,0,10"
+                            ToolTip="บันทึกและส่งไฟล์ที่แก้ไขทั้งหมดขึ้นไปยัง Server"/>
+                    <Button Content="ยกเลิกการบันทึกล่าสุด (Undo)" Style="{StaticResource ModernButtonStyle}" Click="BtnUndo_Click" Foreground="#FEB2B2"
+                            ToolTip="ยกเลิกการ Commit ล่าสุด โดยที่ไฟล์ที่แก้ไขยังอยู่เหมือนเดิม"/>
                 </StackPanel>
 
                 <!-- Terminal / Log View -->
@@ -143,7 +154,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="TERMINAL OUTPUT" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="ประวัติการทำงานและข้อความตอบกลับ" Foreground="{StaticResource SubtleBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
                     <Border Grid.Row="1" Background="#0F081A" CornerRadius="8" Padding="10">
                         <TextBox x:Name="TxtLog" IsReadOnly="True" Background="Transparent" BorderThickness="0" 
                                  Foreground="#A0AEC0" FontFamily="Consolas" FontSize="12" 

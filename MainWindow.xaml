@@ -116,16 +116,18 @@
             </Grid>
 
             <!-- Path Selector Bar -->
-            <Grid Grid.Row="1" Background="#23193D" Padding="20,10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="ตำแหน่ง Repository:" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="0,0,15,0" FontWeight="Bold"/>
-                <TextBox x:Name="TxtRepoPath" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" ToolTip="เส้นทางโฟลเดอร์ของโปรเจกต์"/>
-                <Button Content="เลือกโฟลเดอร์..." Grid.Column="2" Style="{StaticResource ModernButtonStyle}" Height="35" Margin="10,0,0,0" Padding="15,0" Click="BtnBrowse_Click"/>
-            </Grid>
+            <Border Grid.Row="1" Background="#23193D" Padding="20,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="ตำแหน่ง Repository:" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="0,0,15,0" FontWeight="Bold"/>
+                    <TextBox x:Name="TxtRepoPath" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" ToolTip="เส้นทางโฟลเดอร์ของโปรเจกต์"/>
+                    <Button Content="เลือกโฟลเดอร์..." Grid.Column="2" Style="{StaticResource ModernButtonStyle}" Height="35" Margin="10,0,0,0" Padding="15,0" Click="BtnBrowse_Click"/>
+                </Grid>
+            </Border>
 
             <!-- Main Content Area -->
             <Grid Grid.Row="2" Margin="20">

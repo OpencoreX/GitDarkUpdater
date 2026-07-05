@@ -6,7 +6,8 @@
         mc:Ignorable="d"
         Title="GitDarkUpdater" Height="750" Width="1000"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        WindowStartupLocation="CenterScreen" MouseDown="Window_MouseDown">
+        WindowStartupLocation="CenterScreen" MouseDown="Window_MouseDown"
+        Loaded="Window_Loaded" Closing="Window_Closing">
 
     <Window.Resources>
         <!-- Modern Colors -->
@@ -148,14 +149,51 @@
                                 ToolTip="ดูว่ามีไฟล์ไหนเปลี่ยนแปลงบ้างและอยู่กิ่งไหน"/>
                         <Button Content="🚀 เริ่มต้นใช้งาน Git (Init)" Style="{StaticResource ModernButtonStyle}" Click="BtnInit_Click"
                                 ToolTip="สร้างระบบ Git ในโฟลเดอร์นี้"/>
+
+                        <TextBlock Text="👤 ตัวตนสำหรับ Commit" Style="{StaticResource CategoryHeaderStyle}"/>
+                        <TextBlock Text="Git User Name:" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
+                        <TextBox x:Name="TxtGitName" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,8"
+                                 ToolTip="ชื่อผู้สร้าง Commit (บันทึกเฉพาะ Repository นี้)"/>
+                        <TextBlock Text="Git Email:" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
+                        <TextBox x:Name="TxtGitEmail" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,8"
+                                 ToolTip="Email ที่ใช้กับ GitHub"/>
+
+                        <TextBlock Text="🔐 บัญชี GitHub" Style="{StaticResource CategoryHeaderStyle}"/>
+                        <TextBlock x:Name="TxtGitHubStatus" Text="กำลังตรวจสอบ GitHub..." Foreground="#FEB2B2"
+                                   FontSize="11" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Login GitHub" Style="{StaticResource ActionButtonStyle}"
+                                    Click="BtnLogin_Click" Margin="0,0,4,0" ToolTip="Login ผ่าน Browser ด้วย GitHub CLI"/>
+                            <Button Grid.Column="1" Content="ตรวจ Login" Style="{StaticResource ModernButtonStyle}"
+                                    Click="BtnAuthStatus_Click" Margin="4,0,0,0"/>
+                        </Grid>
+                        <Button Content="ดาวน์โหลด/ติดตั้ง GitHub CLI (gh)" Style="{StaticResource ModernButtonStyle}"
+                                Height="34" FontSize="11" Click="BtnInstallGh_Click"
+                                ToolTip="เปิดเว็บไซต์ทางการสำหรับติดตั้ง GitHub CLI"/>
+                        <TextBlock Text="ชื่อ Repository:" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
+                        <TextBox x:Name="TxtRepositoryName" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,8"
+                                 ToolTip="เช่น my-project หรือ organization/my-project"/>
+                        <TextBlock Text="การมองเห็น:" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
+                        <ComboBox x:Name="CmbVisibility" SelectedIndex="0" Height="34" Margin="0,0,0,8"
+                                  Background="#2D2152" Foreground="White" BorderBrush="#44337A">
+                            <ComboBoxItem Content="Private — เฉพาะผู้ได้รับอนุญาต"/>
+                            <ComboBoxItem Content="Public — ทุกคนมองเห็น"/>
+                        </ComboBox>
+                        <Button Content="🌐 สร้าง GitHub Repo + เชื่อม + Push" Style="{StaticResource ActionButtonStyle}"
+                                Click="BtnCreateGitHub_Click"
+                                ToolTip="สร้าง Repository บน GitHub, ตั้ง origin, Commit และ Push ให้ครบ"/>
                         
                         <!-- Group 2: Daily Workflow -->
                         <TextBlock Text="📝 การทำงานรายวัน" Style="{StaticResource CategoryHeaderStyle}"/>
                         <TextBlock Text="ข้อความบันทึกงาน (Commit Message):" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
                         <TextBox x:Name="TxtCommitMessage" Style="{StaticResource ModernTextBoxStyle}" Text="update" Margin="0,0,0,10"/>
                         
-                        <Button Content="📂 บันทึกการเปลี่ยนแปลง (Add &amp; Commit)" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click"
-                                ToolTip="บันทึกไฟล์ทั้งหมดและเตรียมส่งขึ้น Server"/>
+                        <Button Content="📤 Add + Commit + Push" Style="{StaticResource ActionButtonStyle}" Click="BtnPush_Click"
+                                ToolTip="หยุดทันทีหากขั้นตอนใดล้มเหลว และ Push เมื่อมี origin แล้ว"/>
                         <Button Content="📜 ประวัติย้อนหลัง (Log)" Style="{StaticResource ModernButtonStyle}" Click="BtnLog_Click"
                                 ToolTip="ดูประวัติการบันทึกงานล่าสุด 10 รายการ"/>
                         <Button Content="🔄 ยกเลิกการบันทึก (Undo)" Style="{StaticResource ModernButtonStyle}" Click="BtnUndo_Click" Foreground="#FEB2B2"
@@ -174,6 +212,9 @@
                         <TextBlock Text="🌐 เชื่อมต่อ SERVER" Style="{StaticResource CategoryHeaderStyle}"/>
                         <TextBlock Text="ที่อยู่ Remote (URL):" Foreground="{StaticResource SubtleBrush}" FontSize="9" Margin="0,0,0,5"/>
                         <TextBox x:Name="TxtRemoteUrl" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10" ToolTip="ที่อยู่ของ Server (GitHub/GitLab)"/>
+                        <Button Content="🔗 เชื่อม/แก้ไข Remote Origin" Style="{StaticResource ActionButtonStyle}"
+                                Click="BtnConnectRemote_Click"
+                                ToolTip="เพิ่ม origin หรือแก้ URL ของ origin เดิม"/>
                         
                         <Button Content="📡 ดึงข้อมูลโครงสร้าง (Fetch)" Style="{StaticResource ModernButtonStyle}" Click="BtnFetch_Click"
                                 ToolTip="อัปเดตข้อมูลโครงสร้างจาก Server (ยังไม่โหลดไฟล์)"/>

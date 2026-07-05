@@ -12,4 +12,11 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Ignore the legacy nested source copy; the application source lives at the project root. -->
+    <Compile Remove="GitDarkUpdater\**\*.cs" />
+    <Page Remove="GitDarkUpdater\**\*.xaml" />
+    <None Include="GitDarkUpdater\**\*" />
+  </ItemGroup>
+
 </Project>
